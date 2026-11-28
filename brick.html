@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Site</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding-top: 40px; }
+    button { font-size: 1.2em; padding: 10px 24px; cursor: pointer;
+             position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+    img { display: none; max-width: 90%; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <button id="btn">brick?</button>
+  <br>
+  <img id="pic" src="brick.jpg" alt="">
+  <audio id="sound" src="loop.wav" loop></audio>
+
+  <script>
+    // Web Audio loops sample-perfectly (no gap). If loading fails
+    // (e.g. page opened straight from disk), fall back to the <audio> tag.
+    async function playLoop() {
+      try {
+        const ctx = new AudioContext();
+        const data = await (await fetch("loop.wav")).arrayBuffer();
+        const source = ctx.createBufferSource();
+        source.buffer = await ctx.decodeAudioData(data);
+        source.loop = true;
+        source.connect(ctx.destination);
+        source.start();
+      } catch (e) {
+        document.getElementById("sound").play();
+      }
+    }
+
+    document.getElementById("btn").addEventListener("click", () => {
+      document.getElementById("pic").style.display = "inline-block";
+      playLoop();
+      document.getElementById("btn").style.display = "none";
+    });
+  </script>
+</body>
+</html>
